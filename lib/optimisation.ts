@@ -19,6 +19,23 @@ type Objective =
     | "minimise_average_rank"
     | "minimise_squared_rank";
 
+type AllocationStatistics = {
+    totalParticipants: number;
+    firstChoices: number;
+    topTwoChoices: number;
+    topThreeChoices: number;
+    averageRank: number;
+    worstRank: number;
+    rankDistribution: number[];
+}
+
+type AllocationResult = {
+    allocations: Record<string, string>;
+    objective: Objective;
+    totalCost: number;
+    statistics: AllocationStatistics;
+}
+
 function addEdge(
     graph: Graph,
     from: number,
@@ -164,12 +181,57 @@ function minCostMaxFlow(
     }
 }
 
+function calculateStatistics(
+    choices: string[],
+    preferences: Record<string, number[]>,
+    allocations: Record<string, string>
+): AllocationStatistics {
+    const people = Object.keys(preferences);
+    const totalParticipants = people.length;
+
+    let firstChoices = 0;
+    let topTwoChoices = 0;
+    let topThreeChoices = 0;
+    let totalRank = 0;
+    let worstRank = 0;
+
+    const rankDistribution: number[] = Array(choices.length).fill(0);
+
+    for (const person of people){
+        const activity = allocations[person];
+        const choiceIndex = choices.indexOf(activity);
+
+        const rank = preferences[person].indexOf(choiceIndex) + 1;
+
+        if (rank === 1) firstChoices += 1;
+        if (rank <= 2) topTwoChoices += 1;
+        if (rank <= 3) topThreeChoices += 1;
+
+        totalRank += rank;
+        worstRank = Math.max(worstRank, rank);
+
+        rankDistribution[rank - 1]++;
+    }
+
+    return {
+        totalParticipants,
+        firstChoices,
+        topTwoChoices,
+        topThreeChoices,
+        averageRank: totalParticipants > 0
+            ? totalRank / totalParticipants
+            : 0,
+        worstRank,
+        rankDistribution
+    }
+}
+
 function allocate(
     choices: string[],
     capacities: number[],
     preferences: Record<string, number[]>,
     objective: Objective = "maximise_first_choice"
-): Record<string, string> {
+): AllocationResult {
     const people = Object.keys(preferences);
 
     const p = people.length;
@@ -227,23 +289,32 @@ function allocate(
         }
     }
 
-    return allocations
+    return {
+        allocations,
+        objective,
+        totalCost,
+        statistics: calculateStatistics(
+            choices,
+            preferences,
+            allocations
+        )
+    }
 }
 
-const choices = ["football", "tennis", "chess"];
-const capacities = [1, 1, 1];
-
-const preferences = {
-    alice: [0, 1],
-    bob: [0, 2],
-    charlie: [2, 0]
-};
-
-const result = allocate(
-    choices,
-    capacities,
-    preferences,
-    "minimise_average_rank"
-);
-
-console.log(result);
+// const choices = ["football", "tennis", "chess"];
+// const capacities = [1, 1, 1];
+//
+// const preferences = {
+//     alice: [0, 1],
+//     bob: [0, 2],
+//     charlie: [2, 0]
+// };
+//
+// const result = allocate(
+//     choices,
+//     capacities,
+//     preferences,
+//     "minimise_average_rank"
+// );
+//
+// console.log(result);
