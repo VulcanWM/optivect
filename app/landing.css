@@ -1,0 +1,579 @@
+.landing {
+  --ivory: #f8f6ed;
+  --ink: #1b3b30;
+  --forest: #204e3d;
+  --sage: #396954;
+  --copy: #43584e;
+  --rule: #becabe;
+  --tint: #edf0e6;
+  --blue: #275f91;
+  --rust: #a44324;
+  --teal: #007265;
+  --display: Georgia, "Times New Roman", serif;
+  --ui: Arial, sans-serif;
+  --mono: Menlo, monospace;
+  --s: 8px;
+  --m: 16px;
+  --l: 24px;
+  --xl: 32px;
+  --section: clamp(64px, 8vw, 128px);
+  --radius: 3px;
+  font: 16px/1.6 var(--ui);
+  background: var(--ivory);
+  color: var(--ink);
+}
+.landing .measure {
+  width: min(88%, 1400px);
+  margin-inline: auto;
+}
+.landing :is(button, a, select) {
+  cursor: pointer;
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+.landing :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+}
+.landing button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.landing :is(a, button):hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.landing .jump {
+  position: absolute;
+  top: -100px;
+  background: var(--ivory);
+  padding: 12px;
+}
+.landing .jump:focus {
+  top: 0;
+}
+.landing
+  :where(
+    header,
+    footer,
+    nav,
+    .wordmark,
+    .actions-home,
+    figcaption,
+    .note,
+    .close > div
+  ) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--l);
+}
+.landing header {
+  height: clamp(76px, 10svh, 100px);
+  border-bottom: 1px solid var(--rule);
+}
+.landing nav,
+.landing footer,
+.landing .actions-home {
+  font-size: 14px;
+  gap: clamp(20px, 2.6vw, 42px);
+}
+.landing .wordmark {
+  font: 36px/1 var(--display);
+  letter-spacing: -0.06em;
+  gap: var(--s);
+  padding-bottom: 4px;
+}
+.landing .wordmark svg {
+  width: 39px;
+  margin-top: 4px;
+}
+.landing .wordmark:hover {
+  text-decoration: none !important;
+}
+.landing .outline,
+.landing .solid {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--forest);
+  padding: 10px 17px;
+  gap: 14px;
+  border-radius: var(--radius);
+}
+.landing .solid {
+  padding: 14px 22px;
+  background: var(--forest);
+  color: var(--ivory);
+  gap: 22px;
+}
+.landing .solid:hover,
+.landing .outline:hover {
+  background: var(--ink);
+  color: var(--ivory);
+  text-decoration: none !important;
+}
+.landing .actions-home {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: var(--xl);
+}
+.landing .spread-row {
+  display: grid;
+  grid-template-columns: 44% 51%;
+  gap: 5%;
+  align-items: center;
+}
+.landing .mast {
+  min-height: 89svh;
+  padding: 4svh 0 6svh;
+}
+.landing :is(h1, h2, h3, dt) {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.048em;
+}
+.landing h1 {
+  font-size: min(6.08vw, 96px);
+  line-height: 1.01;
+  letter-spacing: -0.058em;
+  margin: 28px 0;
+}
+.landing i {
+  color: var(--sage);
+}
+.landing h2 {
+  font-size: clamp(42px, 4.25vw, 70px);
+  margin: var(--l) 0;
+}
+.landing h3,
+.landing #organisers dt {
+  font-size: clamp(26px, 2.2vw, 36px);
+  letter-spacing: -0.035em;
+  margin-bottom: 12px;
+}
+.landing p,
+.landing #organisers dd {
+  color: var(--copy);
+  max-width: 50ch;
+  text-wrap: pretty;
+}
+.landing .mast p {
+  font-size: clamp(17px, 1.35vw, 21px);
+  max-width: 43ch;
+}
+.landing :is(.kicker, .serial, figcaption, caption, legend) {
+  font: 11px/1.5 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.landing .kicker:before {
+  content: "";
+  display: inline-block;
+  width: 36px;
+  border-top: 1px solid;
+  vertical-align: middle;
+  margin-right: 14px;
+}
+.landing figure {
+  min-width: 0;
+  scroll-margin: 24px;
+}
+.landing figcaption {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+.landing figcaption button,
+.landing .note {
+  font: 13px/1.4 var(--ui);
+  letter-spacing: 0;
+}
+.landing figure button {
+  padding: 9px 0;
+}
+.landing .note {
+  color: var(--copy);
+  margin-top: var(--s);
+}
+.landing figure svg {
+  width: 100%;
+  max-height: 46svh;
+  margin: 2.5svh auto;
+  fill: currentColor;
+  font: 22px var(--display);
+}
+.landing .hue0 {
+  color: var(--blue);
+}
+.landing .hue1 {
+  color: var(--rust);
+}
+.landing .hue2 {
+  color: var(--teal);
+}
+.landing .rank,
+.landing .seats {
+  font: 16px var(--ui);
+}
+.landing .rank {
+  font-size: 14px;
+}
+.landing .weave .option {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing .weave .option {
+    animation: release 1.15s ease both;
+  }
+  .landing .thread {
+    stroke-dasharray: 1;
+    animation: draw 0.8s ease-in-out both;
+  }
+  .landing .rank,
+  .landing .endpoint {
+    animation: appear 0.5s 1s both;
+  }
+  @keyframes release {
+    0%,
+    45% {
+      opacity: 0.72;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.landing .underplot {
+  min-height: 96px;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+.landing .metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.landing .metrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding-left: var(--m);
+  border-left: 1px solid var(--rule);
+}
+.landing .metrics dt {
+  font: 14px/1.4 var(--ui);
+  letter-spacing: 0;
+}
+.landing .metrics dd {
+  font: clamp(30px, 2.7vw, 44px) / 1.1 var(--display);
+  letter-spacing: -0.05em;
+}
+.landing .warning {
+  color: var(--rust);
+}
+.landing .wash {
+  background: var(--tint);
+}
+.landing .chapter {
+  padding-block: var(--section);
+}
+.landing .demand > div:not(.serial) {
+  display: grid;
+  grid-template-columns: 34% 1fr auto;
+  align-items: center;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.landing .demand strong,
+.landing .demand b {
+  font: 24px var(--display);
+}
+.landing .demand p {
+  margin-top: var(--l);
+}
+.landing #demo,
+.landing #workflow,
+.landing #quality {
+  align-items: start;
+}
+.landing #demo {
+  border-bottom: 1px solid var(--rule);
+}
+.landing fieldset {
+  margin-top: var(--xl);
+  min-width: 0;
+}
+.landing fieldset > div {
+  display: flex;
+  gap: 12px;
+}
+.landing label {
+  display: block;
+  flex: 1;
+  font-size: 14px;
+  margin-top: var(--m);
+}
+.landing select {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  background: var(--ivory);
+  border: 1px solid #778b7c;
+  padding: 11px 6px;
+  color: var(--ink);
+  border-radius: var(--radius);
+  font-size: 16px;
+}
+.landing select:hover {
+  background: var(--tint);
+}
+.landing table {
+  width: 100%;
+  text-align: left;
+  font-size: 15px;
+}
+.landing caption {
+  text-align: left;
+  padding-bottom: var(--m);
+}
+.landing th,
+.landing td {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+}
+.landing tbody th {
+  font: 21px var(--display);
+}
+.landing td:last-child {
+  font-weight: 600;
+}
+.landing [role="status"] {
+  margin: var(--l) 0;
+}
+.landing .fine {
+  font-size: 14px;
+  max-width: 64ch;
+}
+.landing li {
+  display: grid;
+  grid-template-columns: 10% 1fr;
+  border-top: 1px solid var(--rule);
+  padding: var(--l) 0;
+}
+.landing li:last-child {
+  padding-bottom: 0;
+}
+.landing li .serial {
+  padding-top: 7px;
+}
+.landing #organisers dl {
+  margin-top: 48px;
+}
+.landing #organisers dl div {
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  padding: var(--l) 0;
+}
+.landing #organisers dd {
+  max-width: 60ch;
+}
+.landing #quality p + h3,
+.landing .textlink {
+  margin-top: var(--xl);
+}
+.landing .textlink {
+  display: inline-block;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.landing .close {
+  background: var(--forest);
+  color: var(--ivory);
+  padding: 64px 0;
+}
+.landing .close i {
+  color: #c5d8c2;
+}
+.landing .close .solid {
+  background: var(--ivory);
+  color: var(--forest);
+}
+.landing .close .solid:hover {
+  background: var(--tint);
+}
+.landing footer {
+  padding: var(--xl) 0;
+}
+@media (min-width: 901px) and (max-height: 740px) {
+  .landing .mast {
+    padding: 2svh 0;
+  }
+  .landing figure svg {
+    max-height: 43svh;
+    margin: 1.5svh auto;
+  }
+  .landing h1 {
+    margin: 18px 0;
+  }
+  .landing .underplot {
+    min-height: 82px;
+    padding-top: 14px;
+  }
+  .landing .actions-home {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 900px) {
+  .landing .spread-row,
+  .landing #organisers dl div {
+    grid-template-columns: 100%;
+    gap: 40px;
+  }
+  .landing .mast {
+    padding: 56px 0;
+    min-height: auto;
+  }
+  .landing h1 {
+    font-size: min(13vw, 84px);
+  }
+  .landing .mast p {
+    max-width: 52ch;
+  }
+  .landing figure svg {
+    max-height: none;
+    margin: 20px 0;
+  }
+  .landing nav a:nth-child(3) {
+    display: none;
+  }
+  .landing #organisers dl div {
+    gap: 0;
+  }
+  .landing .close > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 650px) {
+  .landing nav a:not(.outline) {
+    display: none;
+  }
+  .landing .wordmark {
+    font-size: 30px;
+    gap: 5px;
+  }
+  .landing .wordmark svg {
+    width: 31px;
+  }
+  .landing .outline {
+    padding: 10px 12px;
+    gap: 7px;
+  }
+  .landing .actions-home,
+  .landing header {
+    gap: 16px;
+    font-size: 13px;
+  }
+  .landing .solid {
+    padding: 14px;
+    gap: 10px;
+  }
+  .landing h1 {
+    margin: 20px 0;
+  }
+  .landing h2 {
+    font-size: clamp(34px, 9vw, 48px);
+  }
+  .landing .mast p {
+    font-size: 16px;
+  }
+  .landing figcaption {
+    font-size: 10px;
+    letter-spacing: 0;
+    gap: 6px;
+  }
+  .landing .metrics div {
+    padding-left: 8px;
+  }
+  .landing .metrics dt,
+  .landing table {
+    font-size: 13px;
+  }
+  .landing .underplot {
+    min-height: 82px;
+  }
+  .landing fieldset > div {
+    gap: 6px;
+  }
+  .landing select {
+    padding-inline: 2px;
+  }
+  .landing .demand > div {
+    font-size: 14px;
+  }
+  .landing .demand strong,
+  .landing .demand b,
+  .landing tbody th {
+    font-size: 18px;
+  }
+  .landing .rank,
+  .landing .seats {
+    font-size: 18px;
+  }
+  .landing .close {
+    padding: 40px 0 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing :is(a, button, select) {
+    transition: none;
+  }
+}
+.landing .compare {
+  margin-top: var(--xl);
+  font-size: clamp(12px, 1vw, 15px);
+}
+.landing .compare :is(td, th):not(:first-child) {
+  text-align: center;
+}
+.landing .compare td span[aria-hidden] span {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  margin: 0 3px;
+}
+.landing .compare .filled {
+  background: currentColor;
+}
+.landing .compare .hue1 span[aria-hidden] span {
+  border-radius: 1px;
+}
+.landing .compare .hue2 span[aria-hidden] span {
+  border-radius: 0;
+  transform: rotate(45deg);
+  width: 12px;
+  height: 12px;
+  margin: 0 5px;
+}
