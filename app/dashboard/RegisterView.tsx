@@ -114,7 +114,7 @@ function Row({ project: p }: { project: ProjectRow }) {
 		<li>
 			<Link
 				className="register-columns group hover:no-underline hover:bg-tint tablet:grid-cols-[minmax(0,1fr)_auto_auto] tablet:py-4 tablet:gap-x-4.5 tablet:gap-y-2.5 narrow:grid-cols-[minmax(0,1fr)_auto] narrow:gap-2.5"
-				href={`/dashboard/projects/${p.id}`}
+				href={`/dashboard/projects/${p.id}${p.status === "draft" ? "/edit" : ""}`}
 				prefetch={false}
 			>
 				<span className="font-display text-[23px] leading-[1.16] tracking-subhead wrap-anywhere compact:text-[20px] tablet:col-span-2 narrow:col-start-1 narrow:col-end-2 group-hover:underline group-focus-visible:underline underline-offset-4">

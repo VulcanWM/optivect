@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
 	pgTable,
+	boolean,
 	pgEnum,
 	uuid,
 	text,
@@ -106,6 +107,10 @@ export const projects = pgTable(
 
 		tierType: text("tier_type"),
 		participantLimit: integer("participant_limit"),
+		expectedParticipants: integer("expected_participants"),
+		draftRevision: uuid("draft_revision").notNull().defaultRandom(),
+		draftStep: integer("draft_step").notNull().default(1),
+		automaticPreferences: boolean("automatic_preferences").notNull().default(false),
 		paymentStatus: projectPaymentStatus("payment_status")
 			.notNull()
 			.default("unpaid"),
@@ -124,6 +129,8 @@ export const projects = pgTable(
 			"projects_max_valid",
 			sql`${t.maximumPreferences} >= ${t.minimumPreferences}`,
 		),
+		check("projects_expected_positive", sql`${t.expectedParticipants} > 0`),
+		check("projects_step_valid", sql`${t.draftStep} BETWEEN 1 AND 6`),
 		check("projects_limit_positive", sql`${t.participantLimit} > 0`),
 
 		foreignKey({
