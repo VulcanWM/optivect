@@ -4,7 +4,7 @@ The public page uses the editorial direction from B2. Its purpose is to help an 
 
 ## Colour and surfaces
 
-The implementation lives under `.landing` in `app/landing.css`. The concept archive is independent.
+Tailwind v4 design tokens, responsive variants and shared components live in `app/globals.css`. The landing page and dashboard use utility classes in JSX, with shared interaction styles scoped to `.optivect`. The concept archive is independent.
 
 | Token | Value | Use |
 | --- | --- | --- |

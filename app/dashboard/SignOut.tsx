@@ -6,7 +6,7 @@ export function SignOut() {
 	return (
 		<button
 			type="button"
-			className="outline"
+			className="mt-5.5 action action-outline hover:no-underline"
 			onClick={() => signOut({ callbackUrl: "/" })}
 		>
 			Sign out

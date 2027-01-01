@@ -1,23 +1,10 @@
-import { SignOut } from "./SignOut";
-import { requireOrganiser } from "../../lib/access";
+import { loadProjects } from "./loadProjects";
+import Register from "./RegisterView";
 
-export const metadata = { title: "Dashboard · Optivect" };
+export const metadata = { title: "Projects · Optivect" };
 
 export default async function Dashboard() {
-	const user = await requireOrganiser();
+	const projects = await loadProjects();
 
-	return (
-		<main className="landing">
-			<header className="measure">
-				<span className="wordmark">optivect</span>
-				<SignOut />
-			</header>
-
-			<section className="measure chapter">
-				<div className="kicker">Organiser dashboard</div>
-				<h2>Welcome{user.name ? `, ${user.name}` : ""}.</h2>
-				<p>Signed in as {user.email}. Your projects will appear here.</p>
-			</section>
-		</main>
-	);
+	return <Register projects={projects} />;
 }
