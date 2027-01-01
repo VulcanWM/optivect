@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireOwnedProject } from "../../../../lib/access";
+import { requireOwnedProject } from "@/lib/access";
 import { stages } from "../../register";
 
 export const metadata = { title: "Project · Optivect" };

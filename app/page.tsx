@@ -2,7 +2,7 @@ import { solve, groups } from "./allocation";
 import { Example } from "./Example";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { currentOrganiser, signInUrl } from "../lib/access";
+import { currentOrganiser, signInUrl } from "@/lib/access";
 import { activityColours } from "./palette";
 
 async function RedirectOrganiser() {

@@ -3,8 +3,8 @@ import GoogleProvider from "next-auth/providers/google";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
-import { db } from "../db";
-import { users } from "../db/schema";
+import { db } from "@/db";
+import { users } from "@/db/schema";
 
 const claims = z.object({
 	sub: z.string().min(1).max(255),

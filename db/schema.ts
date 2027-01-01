@@ -16,7 +16,7 @@ import {
 	type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
-import type { AllocationStatistics, Objective } from "../lib/optimisation";
+import type { AllocationStatistics, Objective } from "@/lib/optimisation";
 import type {
 	Activity,
 	CustomField,

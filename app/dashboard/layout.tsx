@@ -1,7 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 
-import { requireOrganiser } from "../../lib/access";
+import { requireOrganiser } from "@/lib/access";
 import Loading from "./loading";
 
 function Logo() {

@@ -2,9 +2,9 @@ import "server-only";
 
 import { count, eq, max } from "drizzle-orm";
 
-import { db } from "../../db";
-import { projects, formSubmissions, allocations } from "../../db/schema";
-import { requireOrganiser } from "../../lib/access";
+import { db } from "@/db";
+import { projects, formSubmissions, allocations } from "@/db/schema";
+import { requireOrganiser } from "@/lib/access";
 
 export async function loadProjects() {
 	const organiser = await requireOrganiser();

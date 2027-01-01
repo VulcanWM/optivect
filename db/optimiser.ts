@@ -4,7 +4,7 @@ import {
 	calculateCost,
 	calculateStatistics,
 	type AllocationResult,
-} from "../lib/optimisation";
+} from "@/lib/optimisation";
 import {
 	assignmentsSchema,
 	snapshotSchema,

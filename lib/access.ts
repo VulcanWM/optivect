@@ -8,8 +8,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { auth } from "./auth";
-import { db } from "../db";
-import { projects } from "../db/schema";
+import { db } from "@/db";
+import { projects } from "@/db/schema";
 
 export const signInUrl = "/api/auth/signin?callbackUrl=%2Fdashboard";
 

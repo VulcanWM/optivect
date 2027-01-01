@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AllocationStatistics } from "../lib/optimisation";
+import type { AllocationStatistics } from "@/lib/optimisation";
 
 // Canonical keys prevent the same PostgreSQL UUID from appearing under two spellings.
 const id = z.uuid().refine((s) => s === s.toLowerCase(), "Use lowercase UUIDs");
