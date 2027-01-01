@@ -9,6 +9,7 @@ import {
 	jsonb,
 	bigint,
 	index,
+	uniqueIndex,
 	unique,
 	check,
 	foreignKey,
@@ -72,13 +73,14 @@ const updated = () =>
 
 export const users = pgTable("users", {
 	id: id(),
+	googleSubject: text("google_subject").unique(),
 	name: text("name"),
 	email: text("email").notNull().unique(),
 	image: text("image"),
 
 	createdAt: created(),
 	updatedAt: updated(),
-});
+}, (t) => [uniqueIndex("users_email_lower_unique").on(sql`lower(${t.email})`)]);
 
 export const projects = pgTable(
 	"projects",

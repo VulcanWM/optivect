@@ -1,6 +1,16 @@
 import { solve, groups } from "./allocation";
 import { Example } from "./Example";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { currentOrganiser, signInUrl } from "../lib/access";
 import "./landing.css";
+
+async function RedirectOrganiser() {
+	if (await currentOrganiser()) redirect("/dashboard");
+
+	return null;
+}
+
 function Comparison() {
   const seats = [3, 2, 2];
   return (
@@ -84,15 +94,16 @@ export default function Home() {
       <a className="jump" href="#main">
         Skip to content
       </a>
-      <header className="measure">
+			<Suspense fallback={null}>
+				<RedirectOrganiser />
+			</Suspense>
+			<header className="measure">
         <Signature />
         <nav aria-label="Main navigation">
           <a href="#workflow">How it works</a>
           <a href="#organisers">Who it’s for</a>
           <a href="#quality">Results</a>
-          <a className="outline" href="#demo">
-            Try the demo <span aria-hidden="true">↘</span>
-          </a>
+					<a className="outline" href={signInUrl}>Sign in ↗</a>
         </nav>
       </header>
       <main id="main">
@@ -193,9 +204,7 @@ export default function Home() {
               <br />
               <i>one more place?</i>
             </h2>
-            <a className="solid" href="#demo">
-              Try the example <span aria-hidden="true">↑</span>
-            </a>
+					<a className="solid" href={signInUrl}>Get started ↗</a>
           </div>
         </section>
       </main>
