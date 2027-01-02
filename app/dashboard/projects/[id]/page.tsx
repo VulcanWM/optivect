@@ -113,6 +113,14 @@ export default async function Project({
 						max={tier.limit}
 					/>
 				)}
+				{tier && (
+					<Link
+						href={"/dashboard/projects/" + project.id + "/submissions"}
+						className="action action-outline mt-4"
+					>
+						View submissions →
+					</Link>
+				)}
 				<FormLink
 					id={project.id}
 					open={

@@ -53,25 +53,31 @@ type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 async function withOwnedLock<T>(
 	id: string,
 	operation: (tx: Transaction, project: Project) => Promise<T>,
+	lock: "share" | "update" = "update",
 ) {
 	const owned = await ownedProjectFilter(id);
 	return db.transaction(async (tx) => {
-		const [project] = await tx.select().from(projects).where(owned).for("update");
+		const [project] = await tx.select().from(projects).where(owned).for(lock);
 		if (!project) throw new LifecycleError("Project unavailable.");
 
 		return operation(tx, project);
 	});
 }
 
-async function withEntitlement<T>(
+export async function withEntitlement<T>(
 	id: string,
 	operation: (tx: Transaction, project: Project, limit: number) => Promise<T>,
+	lock: "share" | "update" = "update",
 ) {
-	return withOwnedLock(id, async (tx, project) => {
-		const tier = await activeTier(tx, project);
-		if (!tier) throw new LifecycleError("This project requires an active purchase.");
-		return operation(tx, project, tier.limit);
-	});
+	return withOwnedLock(
+		id,
+		async (tx, project) => {
+			const tier = await activeTier(tx, project);
+			if (!tier) throw new LifecycleError("This project requires an active purchase.");
+			return operation(tx, project, tier.limit);
+		},
+		lock,
+	);
 }
 
 function checkRevision(project: Project, revision: string) {
@@ -340,4 +346,30 @@ export async function participantResult(id: string, tokenHash: string) {
 			),
 		);
 	return result?.assignments[result.submission] ?? null;
+}
+
+export function canRemoveSubmission(project: Project) {
+	return (
+		(project.status === "collecting" || project.status === "closed") &&
+		!project.selectedAllocationId
+	);
+}
+
+export async function removeSubmission(id: string, revision: string, submissionId: string) {
+	return withEntitlement(id, async (tx, project) => {
+		checkRevision(project, revision);
+		if (!canRemoveSubmission(project))
+			throw new LifecycleError(
+				"Remove responses only while collecting or closed. Discard any selected allocation first.",
+			);
+		if (!z.uuid().safeParse(submissionId).success)
+			throw new LifecycleError("Invalid response reference.");
+		// The participant link resolves through this row. Deleting it also revokes access.
+		const [removed] = await tx
+			.delete(formSubmissions)
+			.where(and(eq(formSubmissions.projectId, id), eq(formSubmissions.id, submissionId)))
+			.returning({ id: formSubmissions.id });
+		if (!removed) throw new LifecycleError("This response is no longer available.");
+		await tx.update(projects).set({ draftRevision: randomUUID() }).where(eq(projects.id, id));
+	});
 }
