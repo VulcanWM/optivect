@@ -4,7 +4,7 @@ import { cache } from "react";
 import { getServerSession } from "next-auth";
 import { connection } from "next/server";
 import { redirect, notFound } from "next/navigation";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { auth } from "./auth";
@@ -37,7 +37,11 @@ export async function ownedProjectFilter(projectId: string) {
 
 	if (!z.uuid().safeParse(projectId).success) notFound();
 
-	return and(eq(projects.id, projectId), eq(projects.userId, user.id));
+	return and(
+		eq(projects.id, projectId),
+		eq(projects.userId, user.id),
+		isNull(projects.deletedAt),
+	);
 }
 
 export async function requireOwnedProject(projectId: string) {

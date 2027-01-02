@@ -1,9 +1,9 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, notExists } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { projects } from "@/db/schema";
+import { projects, formSubmissions } from "@/db/schema";
 import { requireOrganiser, ownedProjectFilter } from "@/lib/access";
 import { command, projectValues } from "./model";
 
@@ -13,7 +13,16 @@ export async function saveDraft(input: unknown) {
 	if (!parsed.success) return { error: "Check your project details and highlighted fields." };
 	const { id, revision, next, step, final, draft } = parsed.data;
 	const owned = await ownedProjectFilter(id);
-	const editable = and(owned, eq(projects.status, "draft"));
+	const editable = and(
+		owned,
+		eq(projects.status, "draft"),
+		notExists(
+			db
+				.select({ id: formSubmissions.id })
+				.from(formSubmissions)
+				.where(eq(formSubmissions.projectId, id)),
+		),
+	);
 	const result = { id: projects.id };
 	try {
 		const values = { ...projectValues(draft, final), draftStep: step, draftRevision: next };

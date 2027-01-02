@@ -1,6 +1,6 @@
 import "server-only";
 
-import { count, eq, max } from "drizzle-orm";
+import { and, count, eq, isNull, max } from "drizzle-orm";
 
 import { db } from "@/db";
 import { projects, formSubmissions, allocations } from "@/db/schema";
@@ -26,7 +26,7 @@ export async function loadProjects() {
 		.from(projects)
 		.leftJoin(formSubmissions, eq(formSubmissions.projectId, projects.id))
 		.leftJoin(allocations, eq(allocations.id, projects.selectedAllocationId))
-		.where(eq(projects.userId, organiser.id))
+		.where(and(eq(projects.userId, organiser.id), isNull(projects.deletedAt)))
 		.groupBy(projects.id, allocations.createdAt);
 
 	return rows.map(

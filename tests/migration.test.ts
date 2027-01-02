@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { eq } from "drizzle-orm";
 
+import { simulatePurchase } from "./purchase";
 import { randomUUID } from "node:crypto";
 import { users, projects, allocations, payments } from "../db/schema";
 import { insertSubmission } from "../db/submissions";
@@ -23,10 +24,7 @@ it("applies migrations in memory, enforces project isolation, constraints and su
 			.returning();
 
 		const project = { userId: user.id, name: "Example" };
-		const [a, b] = await db
-			.insert(projects)
-			.values([project, project])
-			.returning();
+		const [a, b] = await db.insert(projects).values([project, project]).returning();
 
 		expect(a.activities).toEqual([]);
 		expect(a.status).toBe("draft");
@@ -37,7 +35,7 @@ it("applies migrations in memory, enforces project isolation, constraints and su
 				.values({ ...project, minimumPreferences: 2, maximumPreferences: 1 }),
 		).rejects.toMatchObject({ cause: { code: "23514" } });
 
-		const activity = { id: randomUUID(), name: "Music", capacity: 1 };
+		const activity = { id: randomUUID(), name: "Music", capacity: 25 };
 		const submit = () =>
 			insertSubmission(db, a.id, { preferences: [activity.id] }, randomUUID(), {
 				style: { fonts: [], maxRadius: 0 },
@@ -52,20 +50,25 @@ it("applies migrations in memory, enforces project isolation, constraints and su
 				activities: [activity],
 				maximumPreferences: 1,
 				status: "collecting",
-				paymentStatus: "paid",
-				participantLimit: 1,
 			})
 			.where(eq(projects.id, a.id));
 
-		const participant = await submit();
+		await expect(submit()).rejects.toThrow(/not accepting/);
+		await simulatePurchase(client, a.id);
+		const participants = [];
+		for (let i = 0; i < 25; i++) participants.push(await submit());
 		await expect(submit()).rejects.toThrow(/limit reached/);
 
 		const snapshot = {
 			activities: [activity],
-			preferences: { [participant.id]: [activity.id] },
+			preferences: Object.fromEntries(participants.map(({ id }) => [id, [activity.id]])),
 		};
 
-		const result = allocate([activity.id], [1], { [participant.id]: [0] });
+		const result = allocate(
+			[activity.id],
+			[25],
+			Object.fromEntries(participants.map(({ id }) => [id, [0]])),
+		);
 		const [saved] = await db
 			.insert(allocations)
 			.values(confirmedAllocation(a.id, snapshot, snapshot, result))

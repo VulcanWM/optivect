@@ -223,7 +223,18 @@ export default function Wizard({ initial, id: initialId, revision, start }: Prop
 			<div className="flex items-center justify-between gap-3 border-b border-rule py-4">
 				<div className="flex min-w-0 items-center gap-3">
 					<span className="text-copy">Projects</span> /{" "}
-					<strong className="truncate">{draft.name || "New project"}</strong>
+					{fresh ? (
+						<strong className="truncate">{draft.name || "New project"}</strong>
+					) : (
+						<button
+							type="button"
+							disabled={busy}
+							className="truncate font-semibold underline underline-offset-4"
+							onClick={() => navigate("/dashboard/projects/" + id)}
+						>
+							{draft.name || "Project settings"} ↗
+						</button>
+					)}
 				</div>
 				<button
 					disabled={busy}
@@ -451,7 +462,7 @@ export default function Wizard({ initial, id: initialId, revision, start }: Prop
 							disabled={(step === 6 && !complete) || (step === 3 && !!errors[3])}
 							onClick={() =>
 								step === 6
-									? navigate("/dashboard/projects/" + id, true)
+									? navigate("/dashboard/projects/" + id + "/tiers", true)
 									: go(step + 1)
 							}
 						>

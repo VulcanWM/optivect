@@ -1,6 +1,7 @@
-import { count, eq } from "drizzle-orm";
+import { count, eq, and, isNull } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
+import { activeTier } from "./entitlements";
 import { formSubmissions, projects } from "./schema";
 import {
 	openProjectSchema,
@@ -28,16 +29,11 @@ export async function insertSubmission<
 			const [project] = await tx
 				.select()
 				.from(projects)
-				.where(eq(projects.id, projectId))
+				.where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
 				.for("update");
 
-			if (
-				!project ||
-				project.status !== "collecting" ||
-				project.paymentStatus !== "paid" ||
-				!project.participantLimit
-			)
-				throw Error("Project is not accepting submissions");
+			const tier = project?.status === "collecting" ? await activeTier(tx, project) : null;
+			if (!tier) throw Error("Project is not accepting submissions");
 
 			const config = openProjectSchema(policy.style).parse(project);
 			const answers = submissionSchema(config, policy.limits).parse(input);
@@ -47,8 +43,7 @@ export async function insertSubmission<
 				.from(formSubmissions)
 				.where(eq(formSubmissions.projectId, projectId));
 
-			if (usage.total >= project.participantLimit)
-				throw Error("Participant limit reached");
+			if (usage.total >= tier.limit) throw Error("Participant limit reached");
 
 			const [created] = await tx
 				.insert(formSubmissions)

@@ -120,6 +120,7 @@ export const projects = pgTable(
 		createdAt: created(),
 		updatedAt: updated(),
 		publishedAt: time("published_at"),
+		deletedAt: time("deleted_at"),
 	},
 	(t) => [
 		index("projects_user_idx").on(t.userId),
