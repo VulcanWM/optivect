@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { count, eq, and, isNull } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
@@ -32,10 +33,34 @@ export async function insertSubmission<
 				.where(and(eq(projects.id, projectId), isNull(projects.deletedAt)))
 				.for("update");
 
-			const tier = project?.status === "collecting" ? await activeTier(tx, project) : null;
+			if (!project) throw Error("Project is not accepting submissions");
+
+			// The unique token hash identifies one logical request, even after the last
+			// place is taken or collection closes before the response reaches the browser.
+			const [previous] = await tx
+				.select({
+					id: formSubmissions.id,
+					preferences: formSubmissions.preferences,
+					customAnswers: formSubmissions.customAnswers,
+				})
+				.from(formSubmissions)
+				.where(
+					and(
+						eq(formSubmissions.projectId, projectId),
+						eq(formSubmissions.resultsTokenHash, resultsTokenHash),
+					),
+				);
+			if (previous) {
+				const { id, ...saved } = previous;
+				if (!isDeepStrictEqual(input, saved)) throw Error("Submission already recorded");
+				return { id };
+			}
+			const tier = project.status === "collecting" ? await activeTier(tx, project) : null;
 			if (!tier) throw Error("Project is not accepting submissions");
 
 			const config = openProjectSchema(policy.style).parse(project);
+			if (config.minimumPreferences !== config.maximumPreferences)
+				throw Error("Project is not accepting submissions");
 			const answers = submissionSchema(config, policy.limits).parse(input);
 
 			const [usage] = await tx

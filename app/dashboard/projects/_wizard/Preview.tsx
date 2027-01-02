@@ -1,6 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { type Draft, type Theme, defaults, radii, fonts, exact } from "./model";
+import { answerLimits, type ParticipantDraft } from "@/lib/participant";
 import { label, outline, field, toggle } from "./styles";
 function contrast(a: string, b: string) {
 	function luminance(hex: string) {
@@ -124,11 +125,23 @@ export function Sheet({
 	);
 }
 
-// Rendering only. The preview has no form action or submission handler.
-export function ParticipantForm({ draft, mobile = false }: { draft: Draft; mobile?: boolean }) {
+// Only the public wrapper supplies a live submit control.
+export function ParticipantForm({
+	draft,
+	mobile = false,
+	organiser,
+	live,
+}: {
+	draft: ParticipantDraft;
+	mobile?: boolean;
+	organiser?: string;
+	live?: { pending: boolean; error: string };
+}) {
 	const { activities, theme, customFields: questions } = draft;
 	const [ranks, setRanks] = useState<string[]>([]);
 	const radius = radii[theme.border];
+	const labelColor =
+		contrast(theme.accent, theme.background) >= 4.5 ? theme.accent : theme.text;
 	const font = theme.font === "Optivect" ? "Arial" : theme.font;
 	const input = {
 		borderRadius: radius,
@@ -150,15 +163,39 @@ export function ParticipantForm({ draft, mobile = false }: { draft: Draft; mobil
 						? "Adjust the number of required preferences"
 						: "Add activities to enable ranking"}
 			</legend>
+			{count > 0 && (
+				<p className="text-note">
+					Start with your first choice. Clear a selection to move it to another rank.
+				</p>
+			)}
+			{activities.some((a) => a.description) && (
+				<details className="text-note">
+					<summary className="cursor-pointer underline underline-offset-4">
+						Activity descriptions
+					</summary>
+					<dl className="space-y-2 py-2">
+						{activities.map((a) => (
+							<div key={a.id}>
+								<dt className="font-semibold">{a.name}</dt>
+								<dd>{a.description}</dd>
+							</div>
+						))}
+					</dl>
+				</details>
+			)}
 			{ranked.map((id, i) => (
 				<div key={i}>
 					<label className="flex items-center gap-3">
-						<span style={{ color: theme.accent }}>{i + 1}</span>
+						<span style={{ color: labelColor }}>{i + 1}</span>
 						<select
 							required
 							name="preferences"
 							className={box}
-							style={input}
+							style={{
+								...input,
+								backgroundColor: theme.background,
+								color: theme.text,
+							}}
 							aria-label={"Preference " + (i + 1)}
 							value={id}
 							onChange={(e) =>
@@ -184,34 +221,46 @@ export function ParticipantForm({ draft, mobile = false }: { draft: Draft; mobil
 			))}
 		</fieldset>
 	);
-	const questionsView = questions.map((q) => (
-		<label key={q.id} className="block" data-question={q.id}>
-			<strong>{q.name || "Untitled question"}</strong>
-			{q.required && <span style={{ color: theme.accent }}> *</span>}
-			{q.description && <span className="mt-1 block text-note">{q.description}</span>}
-			{q.type === "long" ? (
-				<textarea
-					name={q.id}
-					required={q.required}
-					rows={3}
-					className={box}
-					style={input}
-					placeholder="Your answer"
-				/>
-			) : (
-				<input
-					name={q.id}
-					required={q.required}
-					className={box}
-					style={input}
-					placeholder="Your answer"
-				/>
-			)}
-		</label>
-	));
+	const questionsView = questions.map((q) => {
+		const limit = answerLimits[q.type];
+		const props = {
+			name: q.id,
+			required: q.required,
+			className: box,
+			style: input,
+			placeholder: "Your answer",
+			onInput: ({
+				currentTarget: control,
+			}: {
+				currentTarget: HTMLInputElement | HTMLTextAreaElement;
+			}) => {
+				const tooLong = Array.from(control.value).length > limit;
+				control.setCustomValidity(
+					tooLong
+						? "Use at most " + limit + " characters."
+						: q.required && !control.value.trim()
+							? "Please answer this question."
+							: "",
+				);
+			},
+		};
+		return (
+			<label key={q.id} className="block" data-question={q.id}>
+				<strong>{q.name || "Untitled question"}</strong>
+				{q.required && <span style={{ color: labelColor }}> *</span>}
+				{q.description && <span className="mt-1 block text-note">{q.description}</span>}
+				<span className="block text-note">Up to {limit} characters</span>
+				{q.type === "long" ? <textarea {...props} rows={3} /> : <input {...props} />}
+			</label>
+		);
+	});
+	const Heading = live ? "h1" : "div";
 	return (
 		<div
-			className={"space-y-5 wrap-anywhere " + (mobile ? "p-4" : "p-[6%]")}
+			className={
+				"space-y-5 wrap-anywhere [&_p]:text-inherit [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-2 " +
+				(mobile ? "p-4" : "p-[6%]")
+			}
 			style={{
 				backgroundColor: theme.background,
 				color: theme.text,
@@ -219,27 +268,38 @@ export function ParticipantForm({ draft, mobile = false }: { draft: Draft; mobil
 			}}
 		>
 			<div className="border-t-4 pt-5" style={{ borderColor: theme.accent }}>
-				<div
+				<Heading
 					className="mb-2 text-[1.9em] leading-tight tracking-subhead"
 					style={{
 						fontFamily: theme.font === "Optivect" ? "Georgia" : font,
 					}}
 				>
 					{draft.name || "Untitled project"}
-				</div>
-				{draft.description}
+				</Heading>
+				{organiser && <p className="mb-3 text-note">Organised by {organiser}</p>}
+				<p className="whitespace-pre-line">{draft.description}</p>
+				<p className="mt-3 text-note">* Required</p>
 			</div>
 
 			{questionsView}
 			{ranking}
 
+			{live?.error && (
+				<p role="alert" className="border-l-2 pl-3 font-semibold">
+					{live.error}
+				</p>
+			)}
 			<button
-				type="button"
-				disabled
-				className="w-full p-3 text-white disabled:cursor-default!"
-				style={{ backgroundColor: theme.accent, borderRadius: radius }}
+				type={live ? "submit" : "button"}
+				disabled={!live || live.pending}
+				className="w-full p-3 disabled:cursor-default!"
+				style={{
+					backgroundColor: theme.accent,
+					borderRadius: radius,
+					color: contrast(theme.accent, "#ffffff") >= 4.5 ? "white" : "black",
+				}}
 			>
-				Submit preferences
+				{live?.pending ? "Submitting…" : "Submit preferences"}
 			</button>
 		</div>
 	);

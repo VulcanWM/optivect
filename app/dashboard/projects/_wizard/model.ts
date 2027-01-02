@@ -99,7 +99,7 @@ export function resume(p: Project): Draft {
 		},
 	};
 }
-export const exact = (draft: Draft) =>
+export const exact = (draft: Pick<Draft, "preference"> & { activities: readonly unknown[] }) =>
 	draft.preference === null ? Math.min(5, draft.activities.length) : Number(draft.preference);
 export function capacity(d: Draft) {
 	if (d.activities.some((a) => !integer.safeParse(a.capacity).success)) return null;

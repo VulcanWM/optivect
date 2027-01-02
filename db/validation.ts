@@ -6,9 +6,7 @@ const id = z.uuid().refine((s) => s === s.toLowerCase(), "Use lowercase UUIDs");
 const count = z.int().nonnegative();
 const positive = z.int().positive().max(2147483647);
 
-const name = z
-	.string()
-	.refine((s) => s.trim().length > 0, "Name must not be blank");
+const name = z.string().refine((s) => s.trim().length > 0, "Name must not be blank");
 
 const item = { id, name, description: z.string().nullable().optional() };
 const activity = z.strictObject({ ...item, capacity: count });
@@ -64,10 +62,8 @@ export function projectSchema(policy: StylePolicy) {
 			styling: style
 				.refine(
 					(s) =>
-						(s.fontFamily === undefined ||
-							policy.fonts.includes(s.fontFamily)) &&
-						(s.borderRadius === undefined ||
-							s.borderRadius <= policy.maxRadius),
+						(s.fontFamily === undefined || policy.fonts.includes(s.fontFamily)) &&
+						(s.borderRadius === undefined || s.borderRadius <= policy.maxRadius),
 					"Unsupported font or border radius",
 				)
 				.default({}),
@@ -77,9 +73,7 @@ export function projectSchema(policy: StylePolicy) {
 			participantLimit: positive.nullable().default(null),
 		})
 		.refine(
-			(p) =>
-				p.maximumPreferences === null ||
-				p.maximumPreferences >= p.minimumPreferences,
+			(p) => p.maximumPreferences === null || p.maximumPreferences >= p.minimumPreferences,
 			"Maximum preferences below minimum",
 		);
 }
@@ -141,6 +135,8 @@ export function submissionSchema(
 					!Number.isSafeInteger(limit) ||
 					limit < 1 ||
 					Array.from(value).length > limit ||
+					value.includes("\0") ||
+					(f.type === "short" && /[\r\n]/.test(value)) ||
 					(f.required && !value.trim())
 				)
 					ctx.addIssue({
@@ -192,9 +188,7 @@ export const snapshotSchema = z
 	.refine((s) => {
 		const ids = new Set(s.activities.map((a) => a.id));
 
-		return Object.values(s.preferences).every((row) =>
-			row.every((i) => ids.has(i)),
-		);
+		return Object.values(s.preferences).every((row) => row.every((i) => ids.has(i)));
 	}, "Unknown activity in snapshot");
 
 export type InputSnapshot = z.infer<typeof snapshotSchema>;

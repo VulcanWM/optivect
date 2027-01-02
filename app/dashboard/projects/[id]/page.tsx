@@ -1,3 +1,4 @@
+import { FormLink } from "@/app/participant/Links";
 import Link from "next/link";
 import { requireOwnedProject } from "@/lib/access";
 import { db } from "@/db";
@@ -98,12 +99,32 @@ export default async function Project({
 						Choose a tier →
 					</Link>
 				)}
+			<section className="mt-8 border-t border-rule pt-5">
+				<h2 className="font-display text-3xl">Participant form</h2>
+				<p className="mt-3">
+					{tier ? tier.name + " · " : ""}
+					{usage.total} {tier ? "of " + tier.limit : ""} submissions
+				</p>
+				{tier && (
+					<progress
+						className="mt-2 h-2 w-full accent-forest"
+						aria-label="Submission progress"
+						value={usage.total}
+						max={tier.limit}
+					/>
+				)}
+				<FormLink
+					id={project.id}
+					open={
+						!!tier &&
+						project.status === "collecting" &&
+						usage.total < tier.limit &&
+						configured(project)
+					}
+				/>
+			</section>
 			{tier && (
 				<>
-					<p className="mt-5">
-						{tier.name} · {usage.total} of {tier.limit} submissions
-					</p>
-
 					{(to === "collecting" || back === "collecting") && !canOpen && (
 						<p className="mt-3 text-rust">
 							Opening requires a complete configuration with at least {tier.limit}{" "}
